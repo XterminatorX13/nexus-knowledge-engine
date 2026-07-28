@@ -551,8 +551,61 @@ document.addEventListener("click", (e) => {
 // Clear filters
 document.getElementById("btnClearFilters").addEventListener("click", clearAllFilters);
 
-// Search
-document.getElementById("searchInput").addEventListener("input", (e) => {
+// AI Mode Toggle
+let aiModeActive = false;
+const aiModeBtn = document.getElementById("ai-mode-btn");
+const searchInput = document.getElementById("searchInput");
+
+aiModeBtn.addEventListener("click", () => {
+    aiModeActive = !aiModeActive;
+    aiModeBtn.classList.toggle("active", aiModeActive);
+    searchInput.placeholder = aiModeActive 
+        ? "Digite e aperte Enter para Busca Semântica..." 
+        : "Buscar por nome ou tag (+tag)...";
+});
+
+// Busca Semântica via API (Backend Python)
+searchInput.addEventListener("keydown", async (e) => {
+    if (aiModeActive && e.key === "Enter") {
+        const query = e.target.value.trim();
+        if (!query) return renderMainPanel();
+
+        const container = document.getElementById("contentPreview");
+        container.innerHTML = `<div class="empty-state"><div class="empty-icon">✨</div><h3>Pensando...</h3><p>Calculando a distância vetorial no espaço semântico...</p></div>`;
+        
+        try {
+            const resp = await fetch(`/api/search?q=${encodeURIComponent(query)}&top_k=50`);
+            const data = await resp.json();
+            
+            if (data.error) {
+                showToast("Erro: " + data.error);
+                return renderMainPanel();
+            }
+
+            const pathMap = new Map(allFiles.map(f => [f.path, f]));
+            const results = data.results.map(r => {
+                const f = pathMap.get(r.path);
+                if (f) return { ...f, name: `[${r.score}] ${f.name}` }; // Append score to name visually
+                return null;
+            }).filter(f => f !== null);
+
+            renderActiveFilters();
+            document.getElementById("activeFilters").innerHTML = `<span class="filter-label">🔮 Top ${results.length} similaridades para "${query}"</span>`;
+
+            if (currentView === "gallery") renderGallery(container, results);
+            else renderList(container, results);
+            
+        } catch (err) {
+            showToast("Erro ao contatar a API. O backend Python está rodando?");
+            renderMainPanel();
+        }
+    }
+});
+
+// Search Convencional (Regex/Fuzzy)
+searchInput.addEventListener("input", (e) => {
+    if (aiModeActive) return; // Ignora se o modo IA estiver ligado
+
     const query = e.target.value.trim().toLowerCase();
 
     if (!query) {

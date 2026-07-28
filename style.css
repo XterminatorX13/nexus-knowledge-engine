@@ -303,3 +303,13 @@ body {
     transition: transform 0.3s cubic-bezier(0.4,0,0.2,1); z-index: 1000;
 }
 .toast.show { transform: translateX(-50%) translateY(0); }
+
+.search-input-wrapper { display: flex; align-items: center; background: rgba(0,0,0,0.2); border: 1px solid var(--border-glass); border-radius: 8px; transition: var(--transition); padding-right: 4px; }
+.search-input-wrapper:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(88,166,255,0.15); }
+.search-input-wrapper input { border: none; background: transparent; padding: 0.65rem 0.85rem; width: 100%; color: var(--text-primary); outline: none; }
+.search-input-wrapper input:focus { box-shadow: none; }
+.ai-mode-btn { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: var(--text-secondary); border-radius: 6px; padding: 0.3rem 0.6rem; cursor: pointer; display: flex; align-items: center; gap: 4px; font-size: 0.75rem; transition: var(--transition); }
+.ai-mode-btn:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+.ai-mode-btn.active { background: rgba(210, 168, 255, 0.2); color: var(--accent-purple); border-color: var(--accent-purple); box-shadow: 0 0 10px rgba(210, 168, 255, 0.3); }
+.ai-mode-btn .ai-icon { font-size: 0.8rem; }
+.semantic-score { font-size: 0.65rem; color: var(--accent-purple); border: 1px solid var(--accent-purple); padding: 2px 4px; border-radius: 4px; margin-left: auto; }
